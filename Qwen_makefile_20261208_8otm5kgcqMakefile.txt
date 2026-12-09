@@ -1,0 +1,37 @@
+EE_BIN = pacman3d.elf
+EE_OBJS = main.o game.o input.o maze.o ghost.o render.o
+
+# Librerías PS2
+EE_LIBS += -lpatches -lpad -lgskit -ldmakit -lkernel
+
+# Flags
+EE_CFLAGS += -O2 -Wall
+EE_LDFLAGS += -s
+
+# Toolchain PS2
+EEPKG_BIN = $(PS2SDK)/../bin/ps2-packer
+
+all: $(EE_BIN)
+	@echo "ELF generado: $(EE_BIN)"
+
+$(EE_BIN): $(EE_OBJS)
+	$(LINK.c) $(EE_LDFLAGS) -o $@ $(EE_OBJS) $(EE_LIBS)
+
+clean:
+	rm -f *.o $(EE_BIN) pacman3d.iso
+
+# Empaquetar a ISO (requiere mkisofs)
+iso: $(EE_BIN)
+	mkdir -p iso_root
+	cp $(EE_BIN) iso_root/BOOT.EL;PS2
+	$(PS2SDK)/../bin/mkisofs -o pacman3d.iso \
+	    -R -J -V "PACMAN3D" \
+	    -sysid PLAYSTATION \
+	    -a "PS2" iso_root
+	rm -rf iso_root
+
+# Instalar en PS2 por red (ps2link)
+run: $(EE_BIN)
+	ps2client -h 192.168.1.10 execee host:$(EE_BIN)
+
+include $(PS2SDK)/samples/Makefile.pref
