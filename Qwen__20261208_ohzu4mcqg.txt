@@ -3,4 +3,4 @@
 *.iso
 iso_root/
 .vscode/
-*.ba
+*.bak
